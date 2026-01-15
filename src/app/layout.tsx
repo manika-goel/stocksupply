@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css"; 
+//@ts-ignore
+import "./globals.css";
 // ✅ Kyunki components folder layout ke bilkul bagal mein hai
 import Sidebar from "./components/Sidebar"; 
 
@@ -19,23 +20,19 @@ export const metadata: Metadata = {
   description: "Modern Inventory Management",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex bg-gray-50`}>
-        {/* Sidebar fixed rahega */}
-        <Sidebar />
-        
-        {/* Main content right side mein sidebar ke baad shuru hoga */}
-        <main className="flex-1 ml-64 p-8 min-h-screen">
-          <div className="max-w-7xl mx-auto">
+      <body className="bg-slate-50">
+        <div className="flex"> 
+          {/* 1. Sidebar apni jagah fixed rahega */}
+          <Sidebar />
+
+          {/* 2. Main content ko ml-64 (256px) ka margin dena hoga taaki wo sidebar ke niche na chhup jaye */}
+          <main className="flex-1 ml-64 min-h-screen p-8 bg-indigo-50/30">
             {children}
-          </div>
-        </main>
+          </main>
+        </div>
       </body>
     </html>
   );

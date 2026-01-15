@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Save } from 'lucide-react'; 
-import { Product, NewProductData } from '@/types/inventory'; 
+import { X, Save, Package, Tag, Users, Hash, DollarSign } from 'lucide-react'; 
+import { Product } from '@/types/inventory'; 
 
-const INITIAL_FORM_STATE: any = { // NewProductData ko any kiya taaki supplier store ho sake
+const INITIAL_FORM_STATE = {
   name: '',
   category: '',
   stock: '',
   price: '',
-  supplier: '', // 🔥 ADDED: Supplier field state mein
+  supplier: '',
 };
 
 interface AddProductModalProps {
@@ -29,10 +29,8 @@ export default function AddProductModal({
 }: AddProductModalProps) {
   
   const [formData, setFormData] = useState<any>(INITIAL_FORM_STATE);
-  const [errors, setErrors] = useState<Partial<any>>({});
-  const [suppliers, setSuppliers] = useState<any[]>([]); // 🔥 ADDED: Suppliers list state
+  const [suppliers, setSuppliers] = useState<any[]>([]);
 
-  // 🔥 ADDED: Suppliers fetch karne ka logic
   useEffect(() => {
     const fetchSuppliers = async () => {
       try {
@@ -53,12 +51,11 @@ export default function AddProductModal({
         category: productToEdit.category,
         stock: productToEdit.stock.toString(), 
         price: productToEdit.price.toString(),
-        supplier: (productToEdit as any).supplier?._id || (productToEdit as any).supplier || '', // 🔥 Edit mode mein supplier ID
+        supplier: (productToEdit as any).supplier?._id || (productToEdit as any).supplier || '',
       });
     } else {
       setFormData(INITIAL_FORM_STATE);
     }
-    setErrors({});
   }, [productToEdit, isOpen]); 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -68,14 +65,11 @@ export default function AddProductModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Validation logic (aapka purana wala) yahan rakhein
-    
     const productToSave = {
       ...formData,
       _id: productToEdit ? productToEdit._id : undefined,
       stock: parseInt(formData.stock || '0'), 
       price: parseFloat(formData.price || '0'),
-      // Agar supplier select nahi kiya toh use null ya undefined bhejein
       supplier: formData.supplier || undefined, 
     };
     onSave(productToSave);
@@ -84,67 +78,126 @@ export default function AddProductModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 text-black">
-      <div className="bg-white p-6 rounded-lg w-[90%] max-w-md shadow-lg">
-        <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold text-gray-800">{productToEdit ? "Edit Product" : "Add New Product"}</h2>
-            <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-900">
-                <X size={24} />
-            </button>
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+      <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+        
+        {/* Header */}
+        <div className="px-8 py-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">{productToEdit ? "Edit Product" : "New Product"}</h2>
+            <p className="text-xs text-slate-500 mt-1">Manage your inventory items details below.</p>
+          </div>
+          <button onClick={onClose} className="p-2 hover:bg-white rounded-xl transition-all border border-transparent hover:border-gray-200 text-slate-400">
+            <X size={20} />
+          </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <form onSubmit={handleSubmit} className="p-8 space-y-5">
           
           {/* Product Name */}
-          <label className="block text-sm font-medium text-gray-700">
-            Product Name
-            <input type="text" name="name" value={formData.name} onChange={handleChange} className="border p-2 rounded w-full mt-1 border-gray-300" required />
-          </label>
-
-          {/* Category */}
-          <label className="block text-sm font-medium text-gray-700">
-            Category
-            <input type="text" name="category" list="category-list" value={formData.category} onChange={handleChange} className="border p-2 rounded w-full mt-1 border-gray-300" required />
-            <datalist id="category-list">
-              {existingCategories.map(cat => <option key={cat} value={cat} />)}
-            </datalist>
-          </label>
-
-          {/* 🔥 ADDED: Supplier Dropdown - Ise Category ke niche add kiya hai */}
-          <label className="block text-sm font-medium text-gray-700">
-            Supplier (Optional)
-            <select 
-              name="supplier" 
-              value={formData.supplier} 
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1 flex items-center gap-2">
+              <Package size={14} /> Product Name
+            </label>
+            <input 
+              type="text" 
+              name="name" 
+              placeholder="e.g. Fresh Milk 1L"
+              value={formData.name} 
               onChange={handleChange} 
-              className="border p-2 rounded w-full mt-1 border-gray-300 bg-white"
-            >
-              <option value="">Select a Supplier</option>
-              {suppliers.map((s) => (
-                <option key={s._id} value={s._id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {/* Stock & Price */}
-          <div className="grid grid-cols-2 gap-4">
-            <label className="block text-sm font-medium text-gray-700">
-              Stock
-              <input type="number" name="stock" value={formData.stock} onChange={handleChange} className="border p-2 rounded w-full mt-1 border-gray-300" />
-            </label>
-            <label className="block text-sm font-medium text-gray-700">
-              Price (₹)
-              <input type="number" name="price" value={formData.price} onChange={handleChange} step="0.01" className="border p-2 rounded w-full mt-1 border-gray-300" />
-            </label>
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none text-slate-900" 
+              required 
+            />
           </div>
 
-          <div className="flex justify-end gap-3 mt-4">
-            <button type="button" onClick={onClose} className="px-4 py-2 bg-gray-200 rounded-lg">Cancel</button>
-            <button type="submit" className="flex items-center space-x-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Category */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1 flex items-center gap-2">
+                <Tag size={14} /> Category
+              </label>
+              <input 
+                type="text" 
+                name="category" 
+                list="category-list" 
+                placeholder="Select or type..."
+                value={formData.category} 
+                onChange={handleChange} 
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none" 
+                required 
+              />
+              <datalist id="category-list">
+                {existingCategories.map(cat => <option key={cat} value={cat} />)}
+              </datalist>
+            </div>
+
+            {/* Supplier */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1 flex items-center gap-2">
+                <Users size={14} /> Supplier
+              </label>
+              <select 
+                name="supplier" 
+                value={formData.supplier} 
+                onChange={handleChange} 
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none appearance-none"
+              >
+                <option value="">Select a Supplier</option>
+                {suppliers.map((s) => (
+                  <option key={s._id} value={s._id}>{s.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-5">
+            {/* Stock */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1 flex items-center gap-2">
+                <Hash size={14} /> Stock
+              </label>
+              <input 
+                type="number" 
+                name="stock" 
+                placeholder="0"
+                value={formData.stock} 
+                onChange={handleChange} 
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none" 
+              />
+            </div>
+
+            {/* Price */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1 flex items-center gap-2">
+                <DollarSign size={14} /> Price (₹)
+              </label>
+              <input 
+                type="number" 
+                name="price" 
+                placeholder="0.00"
+                value={formData.price} 
+                onChange={handleChange} 
+                step="0.01" 
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none" 
+              />
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-3 pt-4">
+            <button 
+              type="button" 
+              onClick={onClose} 
+              className="flex-1 px-4 py-3.5 border border-slate-200 text-slate-600 rounded-2xl font-bold hover:bg-slate-50 transition-all active:scale-95"
+            >
+              Cancel
+            </button>
+            <button 
+              type="submit" 
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3.5 bg-slate-900 text-white rounded-2xl font-bold hover:bg-slate-800 shadow-xl shadow-slate-200 transition-all active:scale-95"
+            >
               <Save size={18} />
-              <span>{productToEdit ? "Update" : "Create"}</span>
+              {productToEdit ? "Update Product" : "Create Product"}
             </button>
           </div>
         </form>

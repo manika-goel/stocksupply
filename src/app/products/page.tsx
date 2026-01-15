@@ -170,149 +170,158 @@ const sortedProducts = [...filteredProducts].sort((a, b) => {
 });
 // -------------------------------------------------------------
   return (
-    <div className="p-6">
+  <div className="space-y-6">
+    {/* Header Section */}
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <PageHeader
-        title="Products"
-        subtitle="Manage all your store products here."
+        title="Inventory Products"
+        subtitle="Manage stock levels, pricing, and suppliers."
       />
-
-      {/* Top Section: Add Product Button */}
-      
-    <div className="flex justify-between items-center mt-6 mb-4">
-        
-        {/* Left Side: Search Bar aur Category Filter Dropdown */}
-        <div className="flex items-center space-x-4 w-full max-w-2xl">
-            
-            {/* Search Bar Input Field */}
-            <input
-                type="text"
-                placeholder="Search products by name or category..."
-                value={searchTerm} // <-- Step 4.1 ka state
-                onChange={handleSearchChange} // <-- Step 4.1 ka function
-                className="border p-2 rounded-lg w-full border-gray-300 focus:ring-black focus:border-black"
-            />
-
-            {/* Category Filter Dropdown */}
-            <select
-                value={selectedCategory} // <-- Step 4.2 ka state
-                onChange={(e) => setSelectedCategory(e.target.value)} // <-- Step 4.2 ka function
-                className="border p-2 rounded-lg border-gray-300 focus:ring-black focus:border-black min-w-[150px]"
-            >
-                <option value="All">All Categories</option>
-                {/* Categories ki list */}
-                {['Grocery', 'Dairy', 'Household', 'Electronics', 'Other'].map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
-                ))}
-            </select>
-        </div>
-
-        {/* Right Side: Add Product Button */}
-        <button
-            className="bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 flex-shrink-0"
-            onClick={() => {
-                setEditingProduct(null); 
-                setOpenModal(true);
-            }}
-        >
-            + Add Product
-        </button>
+      <button
+        className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl font-medium transition-all flex items-center justify-center gap-2 shadow-lg shadow-slate-200"
+        onClick={() => {
+          setEditingProduct(null);
+          setOpenModal(true);
+        }}
+      >
+        <span className="text-xl">+</span> Add Product
+      </button>
     </div>
 
+    {/* 🔥 Modern Search & Filter Bar */}
+    <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col lg:flex-row gap-4">
+      <div className="relative flex-1">
+        <span className="absolute left-4 top-3 text-gray-400">🔍</span>
+        <input
+          type="text"
+          placeholder="Search products by name or category..."
+          value={searchTerm}
+          onChange={handleSearchChange}
+          className="w-full pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm"
+        />
+      </div>
+      
+      <div className="flex gap-3">
+        <select
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+          className="bg-gray-50 border border-gray-100 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 outline-none focus:ring-2 focus:ring-blue-500/10"
+        >
+          <option value="All">All Categories</option>
+          {['Grocery', 'Dairy', 'Household', 'Electronics', 'Other'].map(cat => (
+            <option key={cat} value={cat}>{cat}</option>
+          ))}
+        </select>
+        
+        <div className="flex border border-gray-100 rounded-xl overflow-hidden bg-gray-50 text-xs font-bold uppercase">
+          <button 
+            onClick={() => handleSortChange('name')}
+            className={`px-3 py-2 ${sortBy === 'name' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400'}`}
+          >
+            Name {sortBy === 'name' && (sortOrder === 'asc' ? '↑' : '↓')}
+          </button>
+          <button 
+            onClick={() => handleSortChange('stock')}
+            className={`px-3 py-2 border-l border-gray-100 ${sortBy === 'stock' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400'}`}
+          >
+            Stock {sortBy === 'stock' && (sortOrder === 'asc' ? '↑' : '↓')}
+          </button>
+        </div>
+      </div>
+    </div>
 
-
-      {/* Products Table */}
-      <div className="mt-6 overflow-x-auto bg-white shadow-md rounded-lg">
-        <table className="w-full text-left">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-                <th 
-                    className="p-3 text-left font-semibold text-gray-700" 
-                    onClick={() => handleSortChange('name')}
-                >
-                    Product Name {sortBy === 'name' ? (sortOrder === 'asc' ? '▲' : '▼') : ''}
-                </th>
-                
-                {/* Category Header (Clickable नहीं है) */}
-                <th className="p-3 text-left font-semibold text-gray-700">Category</th>
-                <th className="p-3 text-left font-semibold text-gray-700">Supplier</th>
-
-                <th 
-                    className="p-3 text-left font-semibold text-gray-700" 
-                    onClick={() => handleSortChange('stock')}
-                >
-                    Stock {sortBy === 'stock' ? (sortOrder === 'asc' ? '▲' : '▼') : ''}
-                </th>
-                <th 
-                    className="p-3 text-left font-semibold text-gray-700" 
-                    onClick={() => handleSortChange('price')}
-                >
-                    Price {sortBy === 'price' ? (sortOrder === 'asc' ? '▲' : '▼') : ''}
-                </th>
-                <th className="p-3 text-left font-semibold text-gray-700">Actions</th>
+    {/* 🔥 Clean Table UI */}
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-gray-50/50 text-gray-400 text-[11px] uppercase tracking-wider font-bold">
+              <th className="p-4 border-b border-gray-50">Product Details</th>
+              <th className="p-4 border-b border-gray-50">Category</th>
+              <th className="p-4 border-b border-gray-50">Supplier</th>
+              <th className="p-4 border-b border-gray-50 text-center">Stock</th>
+              <th className="p-4 border-b border-gray-50">Price</th>
+              <th className="p-4 border-b border-gray-50 text-right">Actions</th>
             </tr>
-        </thead>
-
-          <tbody>
-            {/* <-- Nayi Line! Static rows ki jagah, ab products.map use karein */}
+          </thead>
+          <tbody className="divide-y divide-gray-50">
             {sortedProducts.map((product) => (
-              <tr key={product._id} className="border-b border-gray-200 hover:bg-gray-50">
-                <td className="p-3">{product.name}</td>
-                <td className="p-3">{product.category}</td>
-                <td className="p-3">
-                {typeof (product as any).supplier === 'object' && (product as any).supplier?.name 
-                ? (product as any).supplier.name: "No Supplier"}
+              <tr key={product._id} className="hover:bg-blue-50/20 transition-all group">
+                <td className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-lg">📦</div>
+                    <div>
+                      <p className="font-bold text-gray-900 group-hover:text-blue-600 transition-colors">{product.name}</p>
+                      <p className="text-[10px] text-gray-400 font-mono uppercase">ID: {product._id?.slice(-6)}</p>
+                    </div>
+                  </div>
                 </td>
-                {/* Stock ka color dynamic rakhein */}
-                <td className={`p-3 text-right ${getStockColor(product.stock)}`}>{product.stock}</td>
-                <td className="p-3 text-right">₹{product.price.toFixed(2)}</td>
-                <td className="p-3 text-center">
-                  <button 
-                    className="text-blue-600 hover:underline mr-3"
-                    onClick={() => handleEditClick(product)} // <-- Nayi Line! Edit button connect
-                  >
-                    Edit
-                  </button>
-                  <button className="text-red-600 hover:underline"
-                  onClick={() => handleDeleteClick(product)}
-                  >
-                    Delete
-                  </button>
+                <td className="p-4">
+                  <span className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-tight">
+                    {product.category}
+                  </span>
+                </td>
+                <td className="p-4">
+                  <p className="text-sm text-gray-600">
+                    {(product as any).supplier?.name || "No Supplier"}
+                  </p>
+                </td>
+                <td className="p-4 text-center">
+                  <span className={`px-2.5 py-1 rounded-lg text-sm font-bold ${
+                    product.stock < 10 ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'
+                  }`}>
+                    {product.stock}
+                  </span>
+                </td>
+                <td className="p-4 font-bold text-gray-900">
+                  ₹{product.price.toLocaleString('en-IN')}
+                </td>
+                <td className="p-4 text-right">
+                  <div className="flex justify-end gap-2">
+                    <button 
+                      onClick={() => handleEditClick(product)}
+                      className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                      title="Edit Product"
+                    >
+                      ✏️
+                    </button>
+                    <button 
+                      onClick={() => handleDeleteClick(product)}
+                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                      title="Delete Product"
+                    >
+                      🗑️
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
-            {/* ------------------------------------------------------------------- */}
           </tbody>
         </table>
       </div>
+      
+      {/* Empty State */}
+      {sortedProducts.length === 0 && !isLoading && (
+        <div className="p-20 text-center">
+          <div className="text-4xl mb-4">🔍</div>
+          <p className="text-gray-500 font-medium">No products found matching your criteria.</p>
+        </div>
+      )}
+    </div>
 
-      {/* AddProductModal component ko naye props dein */}
-      <AddProductModal 
-        isOpen={openModal} 
-        onClose={() => {
-          setOpenModal(false);
-          setEditingProduct(null); // Modal close hone par reset karein
-        }} 
-        onSave={handleSaveProduct} // Add product ke liye
-        productToEdit={editingProduct} // Edit product ke liye
-      />
-      <DeleteConfirmModal
-        isOpen={isDeleteConfirmOpen}
-        onClose={() => {
-          setIsDeleteConfirmOpen(false);
-          setProductToDelete(null);
-        }}
-        onConfirm={handleConfirmDelete}
-        productName={productToDelete ? productToDelete.name : ''}
-      />
-      {isLoading ? (
-    <div className="text-center p-8 text-gray-500">Loading products...</div>
-) : (
-    // Existing Table rendering logic yahan aayega
-    <div className="mt-6 overflow-x-auto bg-white shadow-md rounded-lg">
-        {/* Table */}
-        {/* ... */}
-    </div>
-)}
-    </div>
-  );
+    {/* Modals remains same */}
+    <AddProductModal 
+      isOpen={openModal} 
+      onClose={() => { setOpenModal(false); setEditingProduct(null); }} 
+      onSave={handleSaveProduct} 
+      productToEdit={editingProduct} 
+    />
+    <DeleteConfirmModal
+      isOpen={isDeleteConfirmOpen}
+      onClose={() => { setIsDeleteConfirmOpen(false); setProductToDelete(null); }}
+      onConfirm={handleConfirmDelete}
+      productName={productToDelete ? productToDelete.name : ''}
+    />
+  </div>
+);
 }
